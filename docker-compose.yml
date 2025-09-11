@@ -1,0 +1,77 @@
+version: '3.8'
+services:
+  oracle:
+    image: container-registry.oracle.com/database/enterprise:latest
+    container_name: dbz_oracle21
+    ports:
+      - "1521:1521"
+    environment:
+      ORACLE_SID: ORCLCDB
+      ORACLE_PDB: ORCLPDB1
+      ORACLE_PWD: oraclepw
+    volumes:
+      - ./oracle-init:/opt/oracle/oradata
+
+  mongo:
+    image: "mongo:latest"
+    container_name: mongo
+    volumes:
+      - ./data/mongo:/data/db
+      - ./mongo-init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "27017:27017"
+
+  zookeeper:
+    image: quay.io/debezium/zookeeper:1.9
+    container_name: zookeeper
+    ports:
+      - "2181:2181"
+      - "2888:2888"
+      - "3888:3888"
+
+  kafka:
+    image: quay.io/debezium/kafka:1.9
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      ZOOKEEPER_CONNECT: zookeeper:2181
+
+  connect:
+    image: quay.io/debezium/connect:2.5.4.Final
+    container_name: connect
+    depends_on:
+      - kafka
+      - oracle
+      - mongo
+    ports:
+      - "8083:8083"
+    environment:
+      GROUP_ID: 1
+      CONFIG_STORAGE_TOPIC: my_connect_configs
+      OFFSET_STORAGE_TOPIC: my_connect_offsets
+      STATUS_STORAGE_TOPIC: my_connect_statuses
+      BOOTSTRAP_SERVERS: kafka:9092
+
+    volumes:
+      - ./libs/ojdbc8.jar:/kafka/libs/ojdbc8.jar
+      - ./libs/mongo-kafka-connect-1.9.1-all.jar:/kafka/libs/mongo-kafka-connect-1.9.1-all.jar
+      - ./libs/xdb-21.9.0.0.jar:/kafka/libs/xdb-21.9.0.0.jar
+      - ./libs/xmlparserv2-21.9.0.0.jar:/kafka/libs/xmlparserv2-21.9.0.0.jar
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    ports:
+      - "18080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_NAME: connect
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_ADDRESS: http://connect:8083
+    depends_on:
+      - connect
+      - kafka
+      - zookeeper
