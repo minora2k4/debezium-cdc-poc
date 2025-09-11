@@ -101,5 +101,4 @@
 	- Hadoop, Spark
 	- Quy trình phát triển phần mềm SDLC
 	- ACID: https://viblo.asia/p/dao-sau-ve-sql-transactions-E375z4jWZGW#_isolation-levels-6
-	- Napas sản phẩm
-	- https://strimzi.io/
+
