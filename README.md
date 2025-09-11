@@ -46,11 +46,15 @@
     INSERT INTO customers VALUES (1004, 'Anne Kretchmar', XMLTYPE('<info><age>35</age><city>Paris</city></info>'));
     INSERT INTO customers VALUES (1005, 'Alo Nguyen', XMLTYPE('<info><age>21</age><city>Hanoi</city></info>'));
 
-	UPDATE SYS.CUSTOMERS SET CUSTOMER_TYPE = '666' WHERE RECID = '66612999125';
+	UPDATE CUSTOMERS
+	SET NAME = 'Sumire Update3',
+	    DETAILS = '<info><age>40</age><city>HCM</city></info>'
+	WHERE ID = 1001;
+	
+	UPDATE CUSTOMERS
+	SET DETAILS = '<info><age>22</age><city>HCM</city></info>'
+	WHERE ID = 1001;
 
-	UPDATE SYS.CUSTOMERS
-	SET XMLRECORD = XMLType('<row id="1060999"><c1>TEST_AFTER_LOGGINGhungnq1</c1><c29>12345678</c29></row>')
-	WHERE RECID = '66612999125';
 
 	GRANT SELECT ON customers TO C##DBZUSER.CUSTOMERS;
 
